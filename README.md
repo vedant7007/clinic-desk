@@ -99,7 +99,9 @@ npm run dev                    # http://localhost:3000
 | --- | --- |
 | `npm run seed` | Creates both banks, loads the synthetic practice, waits for Hindsight to finish extracting and consolidating. Safe to re-run |
 | `npm run check -- P004` | Builds a real brief for one patient and fails if a recalled memory belongs to another patient, if a seeded safety fact is missing from the flags, or if a new patient's brief invents history |
+| `npm run audit` | Checks the live banks against the invariants the UI relies on (counts, dates, patient tags, anonymisation) and exits 1 on any violation |
 | `npm test` | Unit tests plus an integration test against a local mock of the Hindsight and Groq APIs |
+| `npm run typecheck` | `tsc --noEmit` over the whole project |
 | `npm run screenshots` | Recaptures the README screenshots from a running app (`APP_URL`, default `http://localhost:3000`) and removes its demo writes afterwards |
 
 Models: `GROQ_MODEL` defaults to `openai/gpt-oss-120b` and `GROQ_FALLBACK_MODEL` to `qwen/qwen3.8-27b`. Both are called with `response_format: json_object`.
@@ -156,6 +158,7 @@ app/
   api/outcome           retain outcome to the patient bank + anonymised to the clinic bank
   api/ask               reflect over one chart or the whole clinic
   api/chart             every fact tagged to one patient
+  api/patients          today's queue + which services are configured
   api/stats             memory count per bank
   api/overview          today's flow + activity, derived from listed memories
   api/insights          outcome distribution + recent clinic learning
@@ -166,6 +169,7 @@ components/
   Consult.tsx           full consultation workflow + Hindsight trace
   HindsightTrace.tsx    live recall -> reason -> retain -> learned stepper
   EvidenceDrawer.tsx    claim -> source -> supporting memory
+  BriefCard.tsx, CommandPalette.tsx, ThemeToggle.tsx, motion.tsx
   MemoryCard.tsx, MemoryPanel.tsx, ActivityFeed.tsx, ArchitectureView.tsx, SetupState.tsx, ui.tsx, icons.tsx
 lib/
   hindsight.ts          clients, bank setup (missions), stats, tag-scoped + bank-wide listing, error mapping
@@ -179,7 +183,7 @@ lib/
 data/
   patients.ts           today's queue (display only)
   seed-memories.ts      synthetic chart history and clinic outcomes
-scripts/                seed, check, screenshots
+scripts/                seed, check, audit, screenshots
 tests/                  vitest unit and integration tests
 ```
 
